@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>📚 Report Structure Dot-to-Dot</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            padding: 20px 15px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score-board {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .timer {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+
+        .next-stage {
+            background: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.3em;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4);
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            font-size: 1.2em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #45a049;
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-secondary:active {
+            background: #ff5252;
+            transform: scale(0.97);
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-info:active {
+            background: #2980b9;
+            transform: scale(0.97);
+        }
+
+        .canvas-container {
+            position: relative;
+            margin: 15px 0;
+            background: #f0f8ff;
+            border-radius: 25px;
+            padding: 10px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        #dotCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .progress-bar {
+            margin: 15px 0;
+            height: 16px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 20px;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 18px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+            font-size: 1.3em;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .feedback.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .celebration-overlay.active {
+            display: flex;
+        }
+
+        .celebration-message {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 60px;
+            font-size: 2.2em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: popIn 0.5s ease-out;
+            border: 4px solid gold;
+            max-width: 90%;
+        }
+
+        .celebration-message span {
+            display: block;
+            font-size: 0.5em;
+            margin-top: 10px;
+            color: #ffd700;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+
+        #confetti-canvas.active {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px 25px;
+            border-radius: 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            font-size: 1.2em;
+        }
+
+        .modal-content ul {
+            text-align: left;
+            margin-bottom: 25px;
+            padding-left: 25px;
+        }
+
+        .modal-content li {
+            margin-bottom: 12px;
+            color: #555;
+            font-size: 1.2em;
+        }
+
+        .modal-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 60px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .modal-btn:active {
+            background: #2980b9;
+            transform: scale(0.97);
+        }
+
+        .final-score-popup {
+            background: white;
+            padding: 25px;
+            border-radius: 30px;
+            margin-top: 15px;
+            text-align: center;
+            border: 4px solid gold;
+        }
+
+        .final-score-popup h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.6em;
+        }
+
+        .final-score-popup .score {
+            font-size: 3em;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .next-stage {
+                text-align: center;
+                max-width: 100%;
+                font-size: 1.2em;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 1.1em;
+            }
+            
+            .celebration-message {
+                font-size: 1.8em;
+                padding: 20px 25px;
+            }
+            
+            .score-board, .timer {
+                font-size: 1.4em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="winSound" preload="auto">
+        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="introModal" class="modal" style="display: flex;">
+        <div class="modal-content">
+            <h2>📚 Report Structure Dot-to-Dot</h2>
+            <p><strong>Learn the correct order of a formal report</strong></p>
+            <ul>
+                <li>🎯 Connect the dots in the <strong>correct report section order</strong></li>
+                <li>✨ Tap a dot to start — figure out which section comes first!</li>
+                <li>✅ Correct connections turn <strong>green</strong></li>
+                <li>❌ Wrong connections turn <strong>red</strong> (keep trying!)</li>
+                <li>📊 Watch your progress bar fill up</li>
+                <li>⏱️ You have <strong>5 minutes</strong></li>
+                <li>🎉 Complete all 8 sections for confetti + sound!</li>
+            </ul>
+            <p><strong>Ready to master report structure?</strong></p>
+            <button class="modal-btn" onclick="startGame()">Let's Go!</button>
+        </div>
+    </div>
+
+    <div id="celebrationOverlay" class="celebration-overlay">
+        <div class="celebration-message">
+            📚 REPORT STRUCTURE MASTER! 📚
+            <span>✨ YOU DID IT! ✨</span>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="game-container">
+        <h1>📚 Report Structure</h1>
+        <div class="subtitle">Connect the sections in the right order</div>
+
+        <div class="game-header">
+            <div class="score-board">Score: <span id="score">0</span></div>
+            <div class="timer">Time: <span id="timer">05:00</span></div>
+            <div class="next-stage" id="nextStage">Find the first section!</div>
+            <div class="button-group">
+                <button class="btn btn-info" onclick="showInstructions()">📋 Help</button>
+                <button class="btn btn-secondary" onclick="resetGame()">🔄 Reset</button>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="dotCanvas" width="800" height="600"></canvas>
+        </div>
+
+        <div id="feedback-message" class="feedback"></div>
+        <div id="finalScorePopup" class="final-score-popup" style="display: none;">
+            <h3>🎯 Final Score</h3>
+            <div class="score" id="finalScore">0</div>
+            <p style="margin-top: 10px;">You mastered report structure! 🌟</p>
+        </div>
+    </div>
+
+    <script>
+        const winSound = document.getElementById('winSound');
+        
+        const reportSections = [
+            "Cover Page",
+            "Abstract", 
+            "Table of Contents",
+            "Introduction",
+            "Main Body",
+            "Conclusion",
+            "Reference List",
+            "Appendix"
+        ];
+
+        const CANVAS_WIDTH = 800;
+        const CANVAS_HEIGHT = 600;
+        const PADDING = 100;
+        const MIN_DISTANCE = 140;
+        const MAX_ATTEMPTS = 2000;
+
+        function generateRandomDotPositions() {
+            const positions = [];
+            
+            for (let i = 0; i < 8; i++) {
+                let attempts = 0;
+                let validPosition = false;
+                let newX, newY;
+                
+                while (!validPosition && attempts < MAX_ATTEMPTS) {
+                    newX = PADDING + Math.random() * (CANVAS_WIDTH - 2 * PADDING);
+                    newY = PADDING + Math.random() * (CANVAS_HEIGHT - 2 * PADDING);
+                    
+                    validPosition = true;
+                    
+                    for (let j = 0; j < positions.length; j++) {
+                        const dist = Math.sqrt((newX - positions[j].x) ** 2 + (newY - positions[j].y) ** 2);
+                        if (dist < MIN_DISTANCE) {
+                            validPosition = false;
+                            break;
+                        }
+                    }
+                    
+                    attempts++;
+                }
+                
+                if (!validPosition) {
+                    newX = PADDING + Math.random() * (CANVAS_WIDTH - 2 * PADDING);
+                    newY = PADDING + Math.random() * (CANVAS_HEIGHT - 2 * PADDING);
+                }
+                
+                positions.push({ x: newX, y: newY });
+            }
+            
+            return positions;
+        }
+
+        let dotPositions = generateRandomDotPositions();
+
+        let score = 0;
+        let timeLeft = 300;
+        let timerInterval;
+        let gameActive = false;
+        let gameCompleted = false;
+        let currentStep = -1;
+        let connections = [];
+        let wrongConnection = null;
+
+        let canvas = document.getElementById('dotCanvas');
+        let ctx = canvas.getContext('2d');
+
+        let confettiCanvas = document.getElementById('confetti-canvas');
+        let confettiCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+        let animationFrame = null;
+
+        function initGame() {
+            score = 0;
+            timeLeft = 300;
+            currentStep = -1;
+            connections = [];
+            wrongConnection = null;
+            gameCompleted = false;
+            
+            dotPositions = generateRandomDotPositions();
+            
+            updateScore();
+            updateTimer();
+            updateNextStage();
+            updateProgress();
+            document.getElementById('finalScorePopup').style.display = 'none';
+            document.getElementById('celebrationOverlay').classList.remove('active');
+            stopConfetti();
+            drawCanvas();
+        }
+
+        function startGame() {
+            document.getElementById('introModal').style.display = 'none';
+            gameActive = true;
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimerTick, 1000);
+            showFeedback('Game started! Tap any dot to begin.', 'info');
+        }
+
+        function showInstructions() {
+            document.getElementById('introModal').style.display = 'flex';
+        }
+
+        function wrapText(text, maxWidth) {
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            
+            for (let i = 1; i < words.length; i++) {
+                const word = words[i];
+                const testLine = currentLine + ' ' + word;
+                ctx.font = 'bold 16px Arial';
+                const metrics = ctx.measureText(testLine);
+                
+                if (metrics.width > maxWidth) {
+                    lines.push(currentLine);
+                    currentLine = word;
+                } else {
+                    currentLine = testLine;
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw faint background grid
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < canvas.width; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, canvas.height);
+                ctx.strokeStyle = '#f0f0f0';
+                ctx.stroke();
+            }
+            for (let i = 0; i < canvas.height; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+                ctx.strokeStyle = '#f0f0f0';
+                ctx.stroke();
+            }
+
+            // Draw permanent connections
+            for (let conn of connections) {
+                const from = dotPositions[conn.from];
+                const to = dotPositions[conn.to];
+                
+                ctx.beginPath();
+                ctx.moveTo(from.x, from.y);
+                ctx.lineTo(to.x, to.y);
+                ctx.strokeStyle = '#4CAF50';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                
+                drawArrow(from, to, '#4CAF50');
+            }
+
+            // Draw wrong connection
+            if (wrongConnection) {
+                const from = dotPositions[wrongConnection.from];
+                const to = dotPositions[wrongConnection.to];
+                
+                ctx.beginPath();
+                ctx.moveTo(from.x, from.y);
+                ctx.lineTo(to.x, to.y);
+                ctx.strokeStyle = '#f44336';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                
+                drawArrow(from, to, '#f44336');
+            }
+
+            // Draw dots and labels
+            for (let i = 0; i < dotPositions.length; i++) {
+                const pos = dotPositions[i];
+                
+                let dotColor;
+                
+                if (gameCompleted) {
+                    dotColor = '#4CAF50';
+                } else if (currentStep === -1) {
+                    dotColor = '#FFC107';
+                } else {
+                    if (connections.some(c => c.to === i) || (currentStep > i)) {
+                        dotColor = '#4CAF50';
+                    } else if (i === currentStep) {
+                        dotColor = '#FFC107';
+                        ctx.shadowColor = '#FFC107';
+                        ctx.shadowBlur = 20;
+                    } else {
+                        dotColor = '#E0E0E0';
+                    }
+                }
+                
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 28, 0, 2 * Math.PI);
+                ctx.fillStyle = dotColor;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const sectionName = reportSections[i];
+                const lines = wrapText(sectionName, 120);
+                
+                for (let j = 0; j < lines.length; j++) {
+                    ctx.fillText(lines[j], pos.x, pos.y + 40 + (j * 20));
+                }
+            }
+        }
+
+        function drawArrow(from, to, color) {
+            const angle = Math.atan2(to.y - from.y, to.x - from.x);
+            const arrowSize = 15;
+            const arrowX = to.x - 30 * Math.cos(angle);
+            const arrowY = to.y - 30 * Math.sin(angle);
+            
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(arrowX, arrowY);
+            ctx.lineTo(arrowX - arrowSize * Math.cos(angle - 0.3), arrowY - arrowSize * Math.sin(angle - 0.3));
+            ctx.lineTo(arrowX - arrowSize * Math.cos(angle + 0.3), arrowY - arrowSize * Math.sin(angle + 0.3));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function handleCanvasClick(e) {
+            if (!gameActive || gameCompleted) {
+                showFeedback('Game not active. Reset to play.', 'error');
+                return;
+            }
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+                e.preventDefault();
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            const canvasX = (clientX - rect.left) * scaleX;
+            const canvasY = (clientY - rect.top) * scaleY;
+
+            let clickedDot = -1;
+            for (let i = 0; i < dotPositions.length; i++) {
+                const pos = dotPositions[i];
+                const dist = Math.sqrt((canvasX - pos.x) ** 2 + (canvasY - pos.y) ** 2);
+                if (dist < 35) {
+                    clickedDot = i;
+                    break;
+                }
+            }
+
+            if (clickedDot === -1) {
+                showFeedback('Tap a dot!', 'info');
+                return;
+            }
+
+            if (currentStep === -1) {
+                if (clickedDot === 0) {
+                    currentStep = 0;
+                    score += 10;
+                    updateScore();
+                    updateNextStage();
+                    updateProgress();
+                    showFeedback(`✅ Correct start! +10 points`, 'success');
+                } else {
+                    wrongConnection = { from: clickedDot, to: clickedDot };
+                    setTimeout(() => {
+                        wrongConnection = null;
+                        drawCanvas();
+                    }, 800);
+                    showFeedback(`❌ That's not the first section. Reports start with Cover Page!`, 'error');
+                }
+                drawCanvas();
+                return;
+            }
+
+            if (connections.some(c => c.to === clickedDot) || clickedDot === currentStep) {
+                showFeedback('This section is already connected!', 'info');
+                return;
+            }
+
+            if (clickedDot === currentStep + 1) {
+                connections.push({ from: currentStep, to: clickedDot });
+                currentStep++;
+                score += 10;
+                updateScore();
+                updateNextStage();
+                updateProgress();
+                showFeedback(`✅ Correct! +10 points`, 'success');
+                
+                if (currentStep === reportSections.length - 1) {
+                    gameActive = false;
+                    gameCompleted = true;
+                    clearInterval(timerInterval);
+                    
+                    const timeBonus = Math.floor(timeLeft / 2);
+                    score += 100 + timeBonus;
+                    updateScore();
+                    
+                    celebrateWin();
+                    
+                    document.getElementById('finalScore').textContent = score;
+                    document.getElementById('finalScorePopup').style.display = 'block';
+                    
+                    showFeedback(`🎉 ALL CONNECTED! +100 bonus +${timeBonus} speed bonus!`, 'success');
+                }
+            } else {
+                wrongConnection = { from: currentStep, to: clickedDot };
+                setTimeout(() => {
+                    wrongConnection = null;
+                    drawCanvas();
+                }, 800);
+                
+                const nextSectionName = reportSections[currentStep + 1];
+                showFeedback(`❌ Not quite. Next should be "${nextSectionName}"`, 'error');
+            }
+            
+            drawCanvas();
+        }
+
+        canvas.addEventListener('click', handleCanvasClick);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            handleCanvasClick(e);
+        }, { passive: false });
+
+        function updateNextStage() {
+            if (currentStep === -1) {
+                document.getElementById('nextStage').textContent = `Find the first section!`;
+            } else if (currentStep < reportSections.length - 1) {
+                document.getElementById('nextStage').textContent = `Next: ${reportSections[currentStep + 1]}`;
+            } else {
+                document.getElementById('nextStage').textContent = `✅ COMPLETE!`;
+            }
+        }
+
+        function updateProgress() {
+            if (currentStep === -1) {
+                document.getElementById('progressFill').style.width = '0%';
+            } else {
+                const percent = ((currentStep + 1) / reportSections.length) * 100;
+                document.getElementById('progressFill').style.width = `${percent}%`;
+            }
+        }
+
+        function celebrateWin() {
+            document.getElementById('celebrationOverlay').classList.add('active');
+            winSound.play().catch(e => console.log('Sound play failed:', e));
+            startConfetti();
+            
+            setTimeout(() => {
+                document.getElementById('celebrationOverlay').classList.remove('active');
+            }, 5000);
+            
+            setTimeout(() => {
+                stopConfetti();
+            }, 7000);
+        }
+
+        function startConfetti() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiCanvas.classList.add('active');
+            
+            for (let i = 0; i < 200; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    size: Math.random() * 10 + 3,
+                    speed: Math.random() * 6 + 3,
+                    color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+                    rotation: Math.random() * 360
+                });
+            }
+            
+            function animateConfetti() {
+                if (!confettiCanvas.classList.contains('active')) return;
+                
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                
+                for (let i = 0; i < confettiParticles.length; i++) {
+                    const p = confettiParticles[i];
+                    p.y += p.speed;
+                    p.rotation += 2;
+                    
+                    if (p.y > confettiCanvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * confettiCanvas.width;
+                    }
+                    
+                    confettiCtx.save();
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rotation * Math.PI / 180);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                    confettiCtx.restore();
+                }
+                
+                animationFrame = requestAnimationFrame(animateConfetti);
+            }
+            
+            animateConfetti();
+        }
+
+        function stopConfetti() {
+            confettiCanvas.classList.remove('active');
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles = [];
+        }
+
+        function updateTimerTick() {
+            if (!gameActive) return;
+            
+            timeLeft--;
+            updateTimer();
+            
+            if (timeLeft <= 0) {
+                gameActive = false;
+                clearInterval(timerInterval);
+                showFeedback('⏰ Time\'s up! Reset to try again.', 'error');
+            }
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        function showFeedback(message, type) {
+            const feedbackEl = document.getElementById('feedback-message');
+            feedbackEl.textContent = message;
+            feedbackEl.className = `feedback ${type}`;
+            
+            setTimeout(() => { 
+                feedbackEl.style.display = 'none'; 
+            }, 3000);
+        }
+
+        function resetGame() {
+            if (timerInterval) clearInterval(timerInterval);
+            gameActive = false;
+            gameCompleted = false;
+            stopConfetti();
+            initGame();
+            document.getElementById('introModal').style.display = 'flex';
+            showFeedback('New report layout created!', 'info');
+        }
+
+        window.addEventListener('resize', () => {
+            if (confettiCanvas.classList.contains('active')) {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+        });
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
